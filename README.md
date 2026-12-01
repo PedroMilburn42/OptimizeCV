@@ -2,7 +2,7 @@
 
 **An AI-native job-search copilot that runs inside your coding agent — no separate app, no API bill, no dashboard to check.**
 
-RoleSherpa evaluates job postings against a real candidate profile, drafts tailored CVs and cover letters through an isolated drafter/reviewer pass, verifies the rendered PDFs before showing them to you, and keeps the whole search organized — all as a set of natively-loaded skills inside **Claude Code**, **Google Antigravity**, or **OpenAI Codex CLI**.
+OptimizeCV evaluates job postings against a real candidate profile, drafts tailored CVs and cover letters through an isolated drafter/reviewer pass, verifies the rendered PDFs before showing them to you, and keeps the whole search organized — all as a set of natively-loaded skills inside **Claude Code**, **Google Antigravity**, or **OpenAI Codex CLI**.
 
 ---
 
@@ -10,7 +10,7 @@ RoleSherpa evaluates job postings against a real candidate profile, drafts tailo
 
 Job searching is a second job: re-reading the same posting five times to decide if it's worth applying to, tailoring a CV without silently inventing experience you don't have, remembering which recruiter you already talked to, and prepping for an interview from scratch every time. Generic AI chat can help with any one of those steps in isolation, but it forgets everything between sessions, has no memory of your actual work history, and nothing stops it from politely fabricating a bullet point that sounds plausible.
 
-RoleSherpa exists to fix that: a structured, repeatable, **anti-fabrication-first** workflow — fit evaluation before drafting, a reviewer pass that never touches the same context as the drafter, and a verification checklist that has to pass before any document reaches you — built as real, tested software instead of a pile of one-off prompts.
+OprimizeCV exists to fix that: a structured, repeatable, **anti-fabrication-first** workflow — fit evaluation before drafting, a reviewer pass that never touches the same context as the drafter, and a verification checklist that has to pass before any document reaches you — built as real, tested software instead of a pile of one-off prompts.
 
 It started as a personal tool for automating my own search. This repository is the curated, public version of it, shared as a demonstration of how I build software: spec-driven, test-first, and honest about trade-offs.
 
@@ -30,7 +30,7 @@ It started as a personal tool for automating my own search. This repository is t
 
 ## Architecture Overview
 
-RoleSherpa is deliberately split into two layers that almost never blur into each other: everything requiring judgment lives as prose the AI host executes directly; everything deterministic is real, tested Python code the skills call into.
+OptimizeCV is deliberately split into two layers that almost never blur into each other: everything requiring judgment lives as prose the AI host executes directly; everything deterministic is real, tested Python code the skills call into.
 
 ```mermaid
 flowchart TB
@@ -44,7 +44,7 @@ flowchart TB
         Interview["interview / outcome / upskill / audit"]
     end
 
-    subgraph Lib["Deterministic layer — src/rolesherpa/ (hexagonal, TDD)"]
+    subgraph Lib["Deterministic layer — src/OptimizeCV/ (hexagonal, TDD)"]
         direction LR
         Connectors["connectors\nLinkedIn / Freehire / Computrabajo"]
         Documents["documents\nrender + verify (WeasyPrint, pypdf)"]
@@ -52,8 +52,8 @@ flowchart TB
         Storage["storage\nJSON / CSV"]
     end
 
-    User -->|"/rolesherpa-*"| Skills
-    Skills -->|"python -m rolesherpa.cli ..."| Lib
+    User -->|"/OptimizeCV-*"| Skills
+    Skills -->|"python -m OptimizeCV.cli ..."| Lib
     Lib --> Storage
     Storage -->|"data/ (gitignored)"| User
 ```
@@ -82,8 +82,8 @@ flowchart TB
 ## Installation
 
 ```bash
-git clone https://github.com/c-ibarra/rolesherpa-portfolio.git
-cd rolesherpa-portfolio
+git clone https://github.com/PedroMilburn42/OptimizeCV.git
+cd github.com/PedroMilburn42/OptimizeCV
 uv sync
 ```
 
@@ -94,28 +94,28 @@ Requires Python 3.14+ (uv installs it automatically if missing) and one of the t
 1. Open the repo in any of the three supported hosts.
 2. Run the onboarding skill and follow its prompts:
    ```
-   /rolesherpa-setup
+   /OptimizeCV-setup
    ```
    This builds your candidate/behavioral profile under `data/profile/` (gitignored — see [Configuration](#configuration)) and your search criteria, either by reading documents you provide, a pasted CV, or a short structured interview.
 3. Search for postings:
    ```
-   /rolesherpa-scrape
+   /OptimizeCV-scrape
    ```
 4. Evaluate and draft against a specific posting:
    ```
-   /rolesherpa-apply <job posting URL>
+   /OptimizeCV-apply <job posting URL>
    ```
 
 ## Usage Examples
 
 ```
-/rolesherpa-scrape
+/OptimizeCV-scrape
 > Searched LinkedIn, Freehire, Computrabajo Uruguay for your top 3 priority
 > role categories. 7 new postings found, 2 excluded as closed/expired.
 > Portals not searched this run: BuscoJobs (robots.txt disallows Claude-
 > derived agents), Indeed UY (active bot-detection challenge)...
 
-/rolesherpa-apply https://example.com/careers/senior-data-scientist
+/OptimizeCV-apply https://example.com/careers/senior-data-scientist
 > Fit Evaluation: Senior Data Scientist at Example Corp
 > | Dimension          | Score  |
 > | Technical Skills   | 82/100 |
@@ -128,19 +128,19 @@ Every generated document is verified — page count, keyword coverage, and a fab
 
 ## Common Use Cases
 
-- **Evaluate a single posting quickly** without committing to a full application — `/rolesherpa-apply` stops after the fit-evaluation table if you say no to drafting.
-- **Batch-triage a backlog of postings** already collected — `/rolesherpa-rank` scores everything against the fit framework and returns a shortlist, no company research or document drafting involved.
-- **Prep for a specific interview stage** using the actual submitted CV and any feedback already logged from earlier rounds — `/rolesherpa-interview`.
-- **Find a skill gap before it costs you an offer** — `/rolesherpa-upskill` compares tracked postings against the profile and returns a prioritized, real (web-searched) learning plan.
-- **Audit your own profile for chronology mistakes** — `/rolesherpa-audit` catches employment gaps/overlaps/impossible date ranges before they reach a generated CV.
+- **Evaluate a single posting quickly** without committing to a full application — `/OptimizeCV-apply` stops after the fit-evaluation table if you say no to drafting.
+- **Batch-triage a backlog of postings** already collected — `/OptimizeCV-rank` scores everything against the fit framework and returns a shortlist, no company research or document drafting involved.
+- **Prep for a specific interview stage** using the actual submitted CV and any feedback already logged from earlier rounds — `/OptimizeCV-interview`.
+- **Find a skill gap before it costs you an offer** — `/OptimizeCV-upskill` compares tracked postings against the profile and returns a prioritized, real (web-searched) learning plan.
+- **Audit your own profile for chronology mistakes** — `/OptimizeCV-audit` catches employment gaps/overlaps/impossible date ranges before they reach a generated CV.
 
 ## Project Structure
 
 ```
-rolesherpa-portfolio/
+OptimizeCV-portfolio/
 ├── .agents/skills/      # AI-reasoning workflows (SKILL.md), read by Antigravity + Codex CLI
 ├── .claude/skills/      # Byte-for-byte mirror, read by Claude Code
-├── src/rolesherpa/      # Deterministic Python library (hexagonal)
+├── src/OptimizeCV/      # Deterministic Python library (hexagonal)
 │   ├── connectors/      # LinkedIn, Freehire, Computrabajo — JobSourcePort adapters
 │   ├── documents/       # render + verify (WeasyPrint / pypdf)
 │   ├── domain/          # models, dedup, chronology audit, host detection
@@ -160,7 +160,7 @@ rolesherpa-portfolio/
 ## Configuration
 
 - **`config/sources.yaml`** — which portal connectors are active, and the documented, tested reason any of them are disabled (robots.txt rules, bot-detection walls, client-side-only rendering) — never a silent omission.
-- **`data/`** — all personal runtime state: the candidate/behavioral profile, search criteria, the application tracker, and the per-application document archive. Entirely gitignored; see `data/README.md` for the exact layout. `templates/profile/` holds the blank versions `rolesherpa-setup`/`rolesherpa-reset` bootstrap from.
+- **`data/`** — all personal runtime state: the candidate/behavioral profile, search criteria, the application tracker, and the per-application document archive. Entirely gitignored; see `data/README.md` for the exact layout. `templates/profile/` holds the blank versions `OptimizeCV-setup`/`OptimizeCV-reset` bootstrap from.
 - **`documents/`** — where you drop your real CV, LinkedIn export, diplomas, and reference letters for onboarding to mine. Gitignored; see `documents/README.md`.
 
 No environment variables or API keys are required — the AI-reasoning steps run on the host's own model access, and the deterministic library needs no external service credentials.
@@ -169,7 +169,7 @@ No environment variables or API keys are required — the AI-reasoning steps run
 
 - [ ] Continuous integration (test suite currently runs locally only)
 - [ ] Additional portal connectors beyond the current three, evaluated case-by-case against each site's actual access terms
-- **Explicitly out of scope:** headless/scheduled/unattended operation. RoleSherpa is interactive-only by design — see `docs/adr/`.
+- **Explicitly out of scope:** headless/scheduled/unattended operation. OptimizeCV is interactive-only by design — see `docs/adr/`.
 
 ## Testing
 
@@ -194,17 +194,13 @@ MIT — see [`LICENSE`](LICENSE).
 Neither — it removes the repetitive parts (re-scoring the same posting, re-writing the same bullet points, forgetting earlier interview feedback) so the parts that need a human — deciding whether an offer is right, negotiating, actually interviewing — get more attention, not less.
 
 **Why not just paste postings into a general-purpose AI chat?**
-A chat session forgets your profile the moment it ends, has no verification step, and nothing stops it from inventing a plausible-sounding achievement. RoleSherpa's fit-evaluation gate, isolated reviewer pass, and rendered-PDF verification checklist exist specifically to close those gaps.
+A chat session forgets your profile the moment it ends, has no verification step, and nothing stops it from inventing a plausible-sounding achievement. OptimizeCV's fit-evaluation gate, isolated reviewer pass, and rendered-PDF verification checklist exist specifically to close those gaps.
 
 **Does it use my resume data to train anything, or send it anywhere unexpected?**
 No. All personal data stays local, under gitignored `data/`/`documents/` directories — it never ships in this repository, and the AI-reasoning steps run through whichever host and subscription you're already using, not a separate billed API.
 
 **Which AI host do I need?**
 Any one of Claude Code, Google Antigravity, or OpenAI Codex CLI — the skills are written once and load natively in all three (see [Design Decisions](#design-decisions) for the caveats).
-
-## Contact information
-
-Carlos Ibarra — [linkedin.com/in/carlosibarra](https://linkedin.com/in/carlosibarra)
 
 ---
 
